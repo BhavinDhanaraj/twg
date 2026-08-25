@@ -6,12 +6,20 @@ export const AnalyticsView: React.FC = () => {
   const { exceptions, runHistory, analyticsFilter, setAnalyticsFilter, clearAnalyticsFilters } = useApp();
 
   const BAND_ORDER: AgeBand[] = ['Terminal', 'Aged', 'Watch', 'Healthy'];
-  const BAND_COLOR: Record<AgeBand, string> = {
-    Terminal: '#FF9F1C',
-    Aged: '#E63946',
-    Watch: '#D9A400',
-    Healthy: '#2E9E5B',
-    'Data Issue': '#8A8886'
+  const BAND_COLOR_HEX: Record<AgeBand, string> = {
+    Terminal: '#E63946',
+    Aged: '#F4A261',
+    Watch: '#E7C169',
+    Healthy: '#2A9D8F',
+    'Data Issue': '#64748B'
+  };
+
+  const BAND_COLOR_RGB: Record<AgeBand, string> = {
+    Terminal: '230, 57, 70',
+    Aged: '244, 162, 97',
+    Watch: '231, 193, 105',
+    Healthy: '42, 157, 143',
+    'Data Issue': '100, 116, 139'
   };
 
   const { om, category } = analyticsFilter;
@@ -49,6 +57,16 @@ export const AnalyticsView: React.FC = () => {
 
   const grandTotal = matrixRows.reduce((a, r) => a + r.rowTotal, 0);
 
+  // Maximum value for heatmap opacity calculation
+  let maxCellVal = 1;
+  matrixRows.forEach((r) => {
+    BAND_ORDER.forEach((b) => {
+      if ((r.cellVals[b] || 0) > maxCellVal) {
+        maxCellVal = r.cellVals[b];
+      }
+    });
+  });
+
   const catRisk = cats
     .map((cat) => {
       const catRows = rows.filter((r) => r.category === cat);
@@ -85,60 +103,66 @@ export const AnalyticsView: React.FC = () => {
 
   const fmtNum = (v: number) => Number(v).toLocaleString();
 
-  // SVG Line Chart Component
+  // Modernized SVG Line Chart Component with Soft Linear Gradient Fill & Clean Lines
   const renderLineChart = (points: { label: string; value: number }[]) => {
-    const w = 460;
-    const h = 170;
+    const w = 600;
+    const h = 200;
     const padL = 40;
     const padR = 20;
-    const padT = 16;
-    const padB = 26;
+    const padT = 20;
+    const padB = 30;
 
     const values = points.map((p) => p.value);
-    const max = Math.max(...values, 1) * 1.12;
-    const min = Math.min(0, Math.min(...values) * 0.9);
+    const max = Math.max(...values, 1) * 1.15;
+    const min = 0;
 
     const xStep = (w - padL - padR) / (points.length - 1 || 1);
     const y = (v: number) => padT + (h - padT - padB) - ((v - min) / (max - min || 1)) * (h - padT - padB);
 
     const coords = points.map((p, i) => `${padL + i * xStep},${y(p.value).toFixed(1)}`).join(' ');
-    const areaCoords = `${padL},${y(min).toFixed(1)} ${coords} ${padL + (points.length - 1) * xStep},${y(min).toFixed(1)}`;
-
-    const gridLines = [0, 0.25, 0.5, 0.75, 1].map((f) => {
-      const yy = padT + f * (h - padT - padB);
-      const val = max - f * (max - min);
-      return (
-        <g key={f}>
-          <line x1={padL} y1={yy.toFixed(1)} x2={w - padR} y2={yy.toFixed(1)} stroke="#EEE" strokeWidth="1" />
-          <text x={padL - 6} y={(yy + 3).toFixed(1)} fontSize="9" fill="#9CA3AF" textAnchor="end">
-            {Math.round(val)}
-          </text>
-        </g>
-      );
-    });
+    const areaCoords = `${padL},${y(0).toFixed(1)} ${coords} ${padL + (points.length - 1) * xStep},${y(0).toFixed(1)}`;
 
     return (
-      <svg width="100%" viewBox={`0 0 ${w} ${h}`} style={{ maxWidth: `${w}px` }}>
-        {gridLines}
-        <polygon points={areaCoords} fill="#2E6FE0" opacity="0.08" />
-        <polyline points={coords} fill="none" stroke="#2E6FE0" strokeWidth="2.5" />
+      <svg width="100%" viewBox={`0 0 ${w} ${h}`} style={{ maxWidth: '100%', height: 'auto' }}>
+        <defs>
+          <linearGradient id="chartAreaGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2A6FDB" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="#2A6FDB" stopOpacity="0.0" />
+          </linearGradient>
+        </defs>
+
+        {/* Minimal baseline */}
+        <line x1={padL} y1={y(0).toFixed(1)} x2={w - padR} y2={y(0).toFixed(1)} stroke="#E2E8F0" strokeWidth="1" />
+
+        {/* Soft Linear Gradient Fill under line */}
+        <polygon points={areaCoords} fill="url(#chartAreaGradient)" />
+
+        {/* Main Smooth Line */}
+        <polyline points={coords} fill="none" stroke="#2A6FDB" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+
+        {/* Data Circles */}
         {points.map((p, i) => (
           <circle
             key={i}
             cx={padL + i * xStep}
             cy={y(p.value).toFixed(1)}
-            r="3.5"
-            fill="#2E6FE0"
+            r="4"
+            fill="#FFFFFF"
+            stroke="#2A6FDB"
+            strokeWidth="2.5"
           />
         ))}
+
+        {/* X Axis Labels */}
         {points.map((p, i) => (
           <text
             key={i}
             x={padL + i * xStep}
-            y={h - 6}
-            fontSize="9"
+            y={h - 8}
+            fontSize="10"
             textAnchor="middle"
-            fill="#6B7280"
+            fill="#64748B"
+            fontWeight="500"
           >
             {p.label}
           </text>
@@ -156,15 +180,16 @@ export const AnalyticsView: React.FC = () => {
     return items.map((item) => (
       <div
         key={item.label}
-        style={{ display: 'flex', alignItems: 'center', marginBottom: '9px', fontSize: '12px' }}
+        style={{ display: 'flex', alignItems: 'center', marginBottom: '10px', fontSize: '12.5px' }}
       >
         <div
           style={{
-            width: '170px',
+            width: '160px',
             flexShrink: 0,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap'
+            whiteSpace: 'nowrap',
+            fontWeight: 500
           }}
           title={item.label}
         >
@@ -173,23 +198,24 @@ export const AnalyticsView: React.FC = () => {
         <div
           style={{
             flex: 1,
-            background: '#F3F2F1',
-            height: '18px',
-            borderRadius: '3px',
+            background: '#F1F5F9',
+            height: '16px',
+            borderRadius: '4px',
             overflow: 'hidden',
-            margin: '0 8px'
+            margin: '0 10px'
           }}
         >
           <div
             style={{
               height: '100%',
               width: `${(item.value / max * 100).toFixed(1)}%`,
-              background: item.color || '#2E6FE0',
-              borderRadius: '3px'
+              background: item.color || '#2A6FDB',
+              borderRadius: '4px',
+              transition: 'width 0.4s ease'
             }}
           ></div>
         </div>
-        <div style={{ width: '70px', flexShrink: 0, textAlign: 'right', color: '#6B7280' }}>
+        <div style={{ width: '65px', flexShrink: 0, textAlign: 'right', color: '#64748B', fontWeight: 600 }}>
           {fmt(item.value)}
         </div>
       </div>
@@ -206,7 +232,7 @@ export const AnalyticsView: React.FC = () => {
             value={om}
             onChange={(e) => setAnalyticsFilter('om', e.target.value)}
           >
-            <option value="">All</option>
+            <option value="">All Operating Models</option>
             {operatingModels.map((o) => (
               <option key={o} value={o}>
                 {o}
@@ -221,7 +247,7 @@ export const AnalyticsView: React.FC = () => {
             value={category}
             onChange={(e) => setAnalyticsFilter('category', e.target.value)}
           >
-            <option value="">All</option>
+            <option value="">All Categories</option>
             {categories.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -229,7 +255,7 @@ export const AnalyticsView: React.FC = () => {
             ))}
           </select>
         </div>
-        <button className="btn" onClick={clearAnalyticsFilters}>
+        <button className="btn btn-sm" onClick={clearAnalyticsFilters}>
           Clear filters
         </button>
       </div>
@@ -241,7 +267,7 @@ export const AnalyticsView: React.FC = () => {
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Aged + Terminal Value</div>
-          <div className="kpi-value" style={{ color: BAND_COLOR['Aged'] }}>
+          <div className="kpi-value" style={{ color: BAND_COLOR_HEX['Terminal'] }}>
             {fmtMoney(atRiskValue)}
           </div>
         </div>
@@ -261,7 +287,7 @@ export const AnalyticsView: React.FC = () => {
       <div className="panel">
         <div className="panel-title">
           <span>Weekly Exception Volume Trend</span>
-          <span className="subtle">Real line chart, from Run History</span>
+          <span className="subtle">Linear Gradient Fill &middot; Clean Grid</span>
         </div>
         {renderLineChart(trendPts)}
       </div>
@@ -269,6 +295,7 @@ export const AnalyticsView: React.FC = () => {
       <div className="panel">
         <div className="panel-title">
           <span>Value by Category &times; Age Band</span>
+          <span className="subtle">Heatmap Cell Opacity (Higher value = 15% Opacity Tint)</span>
         </div>
         <div className="table-wrap">
           <table className="matrix">
@@ -286,15 +313,21 @@ export const AnalyticsView: React.FC = () => {
             <tbody>
               {matrixRows.map((r) => (
                 <tr key={r.cat}>
-                  <td className="rowlabel">{r.cat}</td>
+                  <td className="rowlabel" style={{ fontWeight: 600 }}>{r.cat}</td>
                   {BAND_ORDER.map((band) => {
                     const v = r.cellVals[band] || 0;
+                    // Apply conditional 15% opacity background tint based on value ratio
+                    const opacityRatio = v > 0 ? 0.05 + (v / maxCellVal) * 0.15 : 0;
+                    const rgb = BAND_COLOR_RGB[band];
+                    const textColor = v > 0 ? BAND_COLOR_HEX[band] : '#94A3B8';
+
                     return (
                       <td
                         key={band}
                         style={{
-                          background: v > 0 ? BAND_COLOR[band] + '22' : 'transparent',
-                          color: v > 0 ? BAND_COLOR[band] : '#C8C6C4',
+                          textAlign: 'right',
+                          backgroundColor: v > 0 ? `rgba(${rgb}, ${opacityRatio.toFixed(2)})` : 'transparent',
+                          color: textColor,
                           fontWeight: v > 0 ? 600 : 400
                         }}
                       >
@@ -302,13 +335,13 @@ export const AnalyticsView: React.FC = () => {
                       </td>
                     );
                   })}
-                  <td style={{ fontWeight: 600 }}>{fmtMoney(r.rowTotal)}</td>
+                  <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmtMoney(r.rowTotal)}</td>
                 </tr>
               ))}
-              <tr className="total-row">
+              <tr className="total-row" style={{ background: '#F8FAFC', fontWeight: 700 }}>
                 <td className="rowlabel">Total</td>
                 {BAND_ORDER.map((band) => (
-                  <td key={band}>
+                  <td key={band} style={{ textAlign: 'right' }}>
                     {fmtMoney(
                       rows
                         .filter((r) => r.age_band === band)
@@ -316,29 +349,29 @@ export const AnalyticsView: React.FC = () => {
                     )}
                   </td>
                 ))}
-                <td>{fmtMoney(grandTotal)}</td>
+                <td style={{ textAlign: 'right' }}>{fmtMoney(grandTotal)}</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div className="visual-row">
-        <div className="panel visual-half">
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+        <div className="panel">
           <div className="panel-title">
             <span>Top At-Risk Categories</span>
           </div>
           {renderHBarChart(
-            catRisk.map((c) => ({ label: c.label, value: c.value, color: BAND_COLOR['Aged'] })),
+            catRisk.map((c) => ({ label: c.label, value: c.value, color: BAND_COLOR_HEX['Aged'] })),
             (v) => v.toFixed(1) + '%'
           )}
         </div>
-        <div className="panel visual-half">
+        <div className="panel">
           <div className="panel-title">
             <span>At-Risk Value % by Operating Model</span>
           </div>
           {renderHBarChart(
-            omRisk.map((c) => ({ label: c.label, value: c.value, color: BAND_COLOR['Terminal'] })),
+            omRisk.map((c) => ({ label: c.label, value: c.value, color: BAND_COLOR_HEX['Terminal'] })),
             (v) => v.toFixed(1) + '%'
           )}
         </div>

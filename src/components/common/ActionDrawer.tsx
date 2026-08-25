@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ReviewStatus, ChannelType } from '../../types';
+import { X, Send, AlertTriangle, CheckCircle, Edit3, XCircle } from 'lucide-react';
 
 export const ActionDrawer: React.FC = () => {
   const {
@@ -67,15 +68,15 @@ export const ActionDrawer: React.FC = () => {
   const getBandColor = (band: string) => {
     switch (band) {
       case 'Terminal':
-        return '#FF9F1C';
-      case 'Aged':
         return '#E63946';
+      case 'Aged':
+        return '#F4A261';
       case 'Watch':
-        return '#D9A400';
+        return '#E7C169';
       case 'Healthy':
-        return '#2E9E5B';
+        return '#2A9D8F';
       default:
-        return '#8A8886';
+        return '#64748B';
     }
   };
 
@@ -104,14 +105,14 @@ export const ActionDrawer: React.FC = () => {
         <div className="drawer-header">
           <div>
             <div className="drawer-header-title">
-              {exc.sku} <span className="subtle">&middot; {exc.desc}</span>
+              {exc.sku} <span className="subtle" style={{ fontWeight: 400 }}>&middot; {exc.desc}</span>
             </div>
-            <div className="subtle" style={{ marginTop: '4px' }}>
+            <div className="subtle" style={{ marginTop: '4px', fontSize: '12px' }}>
               {exc.operating_model} &middot; Priority Rank #{exc.priority_rank}
             </div>
           </div>
           <button className="drawer-close" onClick={closeDrawer}>
-            &times;
+            <X size={20} />
           </button>
         </div>
 
@@ -128,10 +129,10 @@ export const ActionDrawer: React.FC = () => {
             </div>
             <div className="field">
               <div className="field-label">Age (Days)</div>
-              <div className="field-value">{exc.age_days}</div>
+              <div className="field-value">{exc.age_days} days</div>
             </div>
             <div className="field">
-              <div className="field-label">Units</div>
+              <div className="field-label">Units in Scope</div>
               <div className="field-value">{exc.units.toLocaleString()}</div>
             </div>
             <div className="field">
@@ -140,32 +141,33 @@ export const ActionDrawer: React.FC = () => {
             </div>
           </div>
 
-          <div className="field" style={{ marginBottom: '16px' }}>
+          <div className="field" style={{ marginBottom: '20px' }}>
             <div className="field-label">Agent Recommendation & Rationale</div>
             <div className="rationale-box">
-              <b>{exc.recommended_action}</b>
+              <b style={{ color: '#0F172A' }}>{exc.recommended_action}</b>
               <br />
-              {exc.rationale}
+              <span style={{ color: '#475569' }}>{exc.rationale}</span>
             </div>
           </div>
 
-          <hr className="divider" />
+          <hr className="divider" style={{ border: 'none', borderTop: '1px solid #E2E8F0', margin: '20px 0' }} />
 
-          <div className="section-label">
-            Notification <span className="subtle" style={{ fontWeight: 400 }}>(via Microsoft Graph API, not Power Automate)</span>
+          <div className="section-label" style={{ fontSize: '13px', fontWeight: 600, marginBottom: '12px' }}>
+            Graph API Notification Dispatch
           </div>
 
           {needsEscalation && (
-            <div className="config-note" style={{ background: '#FDECEC', borderColor: '#F3B4B8', color: '#8A1A20' }}>
-              No acknowledgment after 72h on a Terminal-band item. Recommend escalating to <b>{finalApprover.name}</b> ({finalApprover.role}) per SOP.
+            <div className="panel" style={{ background: '#FEE2E2', border: '1px solid #FCA5A5', color: '#991B1B', padding: '12px', fontSize: '12px', marginBottom: '14px' }}>
+              No acknowledgment after 72h on a Terminal-band item. SOP recommends escalating to <b>{finalApprover.name}</b> ({finalApprover.role}).
             </div>
           )}
 
-          <div className="field-grid" style={{ marginBottom: '10px' }}>
+          <div className="field-grid" style={{ marginBottom: '14px' }}>
             <div className="field">
               <div className="field-label">Recipient</div>
               <select
                 className="filter-select"
+                style={{ width: '100%' }}
                 value={recipient}
                 onChange={(e) => setRecipient(e.target.value)}
               >
@@ -180,6 +182,7 @@ export const ActionDrawer: React.FC = () => {
               <div className="field-label">Channel</div>
               <select
                 className="filter-select"
+                style={{ width: '100%' }}
                 value={channel}
                 onChange={(e) => setChannel(e.target.value as ChannelType)}
               >
@@ -189,51 +192,50 @@ export const ActionDrawer: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ marginBottom: '14px' }}>
+          <div style={{ marginBottom: '18px', display: 'flex', gap: '8px' }}>
             <button
               className="btn btn-primary btn-sm"
               onClick={() => sendNotification(exc.id, channel, recipient, false)}
             >
-              {latestNotif ? 'Resend notification' : 'Send notification'}
+              <Send size={14} /> {latestNotif ? 'Resend notification' : 'Send notification'}
             </button>
             {needsEscalation && (
               <button
                 className="btn btn-danger btn-sm"
-                style={{ marginLeft: '8px' }}
                 onClick={() => sendNotification(exc.id, 'Email', finalApprover.name, true)}
               >
-                Escalate to {finalApprover.name.split(' ')[0]}
+                <AlertTriangle size={14} /> Escalate to {finalApprover.name.split(' ')[0]}
               </button>
             )}
           </div>
 
-          {excNotifs.length > 0 ? (
-            <>
+          {excNotifs.length > 0 && (
+            <div style={{ marginBottom: '20px' }}>
               <div className="field-label" style={{ marginBottom: '8px' }}>
                 Notification & Acknowledgment Timeline
               </div>
-              <ul className="notif-timeline">
+              <div className="timeline">
                 {excNotifs.map((n) => (
-                  <li key={n.id}>
-                    <span
+                  <div key={n.id} className="timeline-item">
+                    <div
                       className="timeline-dot"
                       style={{
                         background:
                           n.ack_status === 'Acknowledged'
-                            ? '#2E9E5B'
+                            ? '#2A9D8F'
                             : n.ack_status === 'Not Acknowledged'
                             ? '#E63946'
-                            : '#D9A400'
+                            : '#F4A261'
                       }}
-                    ></span>
+                    />
                     <div>
-                      <div>
+                      <div style={{ fontSize: '12.5px' }}>
                         <span className={`chip chip-${n.channel.toLowerCase()}`}>
                           {n.channel}
                         </span>{' '}
                         sent to <b>{n.recipient}</b> &middot; {timeAgo(n.sent_time)}
                       </div>
-                      <div className="subtle">
+                      <div className="subtle" style={{ fontSize: '11px', marginTop: '2px' }}>
                         Status:{' '}
                         <span
                           className={`badge ${
@@ -247,27 +249,18 @@ export const ActionDrawer: React.FC = () => {
                           {n.ack_status}
                         </span>
                         {n.ack_time ? ` &middot; Acknowledged ${timeAgo(n.ack_time)}` : ''}
-                        {n.escalated && (
-                          <span className="badge badge-escalated" style={{ marginLeft: '6px' }}>
-                            Escalated
-                          </span>
-                        )}
                       </div>
                     </div>
-                  </li>
+                  </div>
                 ))}
-              </ul>
-            </>
-          ) : (
-            <div className="subtle" style={{ marginBottom: '10px' }}>
-              No notification has been sent for this exception yet.
+              </div>
             </div>
           )}
 
-          <hr className="divider" />
+          <hr className="divider" style={{ border: 'none', borderTop: '1px solid #E2E8F0', margin: '20px 0' }} />
 
-          <div className="section-label">
-            Reviewer Decision (written directly to the platform's Review_Status table)
+          <div className="section-label" style={{ fontSize: '13px', fontWeight: 600, marginBottom: '12px' }}>
+            Reviewer Decision (Persisted to Platform Ledger)
           </div>
 
           <div className="decision-btns">
@@ -275,35 +268,35 @@ export const ActionDrawer: React.FC = () => {
               className={`decision-btn ${selectedDecision === 'Accepted' ? 'sel-accept' : ''}`}
               onClick={() => setSelectedDecision('Accepted')}
             >
-              &#10003; Accept
+              <CheckCircle size={14} style={{ display: 'inline', marginRight: '4px' }} /> Accept
             </button>
             <button
               className={`decision-btn ${selectedDecision === 'Modified' ? 'sel-modify' : ''}`}
               onClick={() => setSelectedDecision('Modified')}
             >
-              &#9998; Modify
+              <Edit3 size={14} style={{ display: 'inline', marginRight: '4px' }} /> Modify
             </button>
             <button
               className={`decision-btn ${selectedDecision === 'Rejected' ? 'sel-reject' : ''}`}
               onClick={() => setSelectedDecision('Rejected')}
             >
-              &#10005; Reject
+              <XCircle size={14} style={{ display: 'inline', marginRight: '4px' }} /> Reject
             </button>
           </div>
 
           <div className="field">
-            <div className="field-label">Comments</div>
+            <div className="field-label">Comments & Execution Instructions</div>
             <textarea
               className="comment-box"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="e.g., Approved for markdown - coordinate with store ops before execution."
+              placeholder="e.g., Approved for 25% clearance markdown - coordinate store execution."
             />
           </div>
         </div>
 
         <div className="drawer-footer">
-          <span className="subtle">Current status: <span className="badge badge-pending">{exc.review_status}</span></span>
+          <span className="subtle">Current Status: <span className={`badge ${exc.review_status === 'Accepted' ? 'badge-accepted' : exc.review_status === 'Modified' ? 'badge-modified' : exc.review_status === 'Rejected' ? 'badge-rejected' : 'badge-pending'}`}>{exc.review_status}</span></span>
           <button
             className="btn btn-primary"
             disabled={!selectedDecision}

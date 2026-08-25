@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { EmptyState } from '../common/EmptyState';
+import { RefreshCw, Eye, CheckSquare, Square, Send } from 'lucide-react';
 
 export const NotificationsView: React.FC = () => {
   const {
@@ -12,6 +14,7 @@ export const NotificationsView: React.FC = () => {
   } = useApp();
 
   const { ack, channel, search } = notifFilter;
+  const [selectedNotifIds, setSelectedNotifIds] = useState<string[]>([]);
 
   const filtered = notifications
     .filter((n) => {
@@ -40,7 +43,6 @@ export const NotificationsView: React.FC = () => {
   const fmtDateTime = (iso: string | null) => {
     if (!iso) return '-';
     return new Date(iso).toLocaleString('en-NZ', {
-      year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -56,6 +58,28 @@ export const NotificationsView: React.FC = () => {
     }
   };
 
+  const toggleSelectAll = () => {
+    if (selectedNotifIds.length === display.length) {
+      setSelectedNotifIds([]);
+    } else {
+      setSelectedNotifIds(display.map((n) => n.id));
+    }
+  };
+
+  const toggleSelectNotif = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedNotifIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBatchResend = () => {
+    selectedNotifIds.forEach((id) => {
+      resendNotification(id);
+    });
+    setSelectedNotifIds([]);
+  };
+
   return (
     <div>
       <div className="kpi-row">
@@ -65,25 +89,25 @@ export const NotificationsView: React.FC = () => {
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Delivered (awaiting ack)</div>
-          <div className="kpi-value" style={{ color: '#1B54C4' }}>
+          <div className="kpi-value" style={{ color: '#2A6FDB' }}>
             {counts.delivered.toLocaleString()}
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Acknowledged</div>
-          <div className="kpi-value" style={{ color: '#1E7A3D' }}>
+          <div className="kpi-value" style={{ color: '#2A9D8F' }}>
             {counts.acknowledged.toLocaleString()}
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Not Acknowledged</div>
-          <div className="kpi-value" style={{ color: '#B3212C' }}>
+          <div className="kpi-value" style={{ color: '#E63946' }}>
             {counts.notack.toLocaleString()}
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Escalated</div>
-          <div className="kpi-value" style={{ color: '#B3212C' }}>
+          <div className="kpi-value" style={{ color: '#E63946' }}>
             {counts.escalated.toLocaleString()}
           </div>
         </div>
@@ -97,7 +121,7 @@ export const NotificationsView: React.FC = () => {
             value={ack}
             onChange={(e) => setNotifFilter('ack', e.target.value)}
           >
-            <option value="">All</option>
+            <option value="">All Statuses</option>
             <option value="Acknowledged">Acknowledged</option>
             <option value="Delivered">Delivered</option>
             <option value="Not Acknowledged">Not Acknowledged</option>
@@ -110,7 +134,7 @@ export const NotificationsView: React.FC = () => {
             value={channel}
             onChange={(e) => setNotifFilter('channel', e.target.value)}
           >
-            <option value="">All</option>
+            <option value="">All Channels</option>
             <option value="Teams">Teams</option>
             <option value="Email">Email</option>
           </select>
@@ -129,79 +153,118 @@ export const NotificationsView: React.FC = () => {
           className={`btn ${activeFilterCount > 0 ? 'btn-danger' : ''} btn-sm`}
           onClick={clearNotifFilters}
         >
-          {activeFilterCount > 0 ? `Clear filters (${activeFilterCount})` : 'Clear filters'}
+          {activeFilterCount > 0 ? `Clear (${activeFilterCount})` : 'Clear filters'}
         </button>
       </div>
 
+      {selectedNotifIds.length > 0 && (
+        <div className="batch-toolbar">
+          <div className="batch-info">
+            <strong>{selectedNotifIds.length}</strong> notifications selected
+          </div>
+          <div className="batch-actions">
+            <button className="btn btn-primary btn-sm" onClick={handleBatchResend}>
+              <RefreshCw size={14} /> Batch Resend
+            </button>
+            <button className="btn btn-sm" onClick={() => setSelectedNotifIds([])}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="panel">
         <div className="panel-title">
-          <span>Notification Log</span>
+          <span>Notification Audit Log</span>
+          <span className="subtle">Graph API Dispatch &middot; Sticky Headers</span>
         </div>
-        <div className="table-wrap">
-          <table className="dtable">
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>Recipient</th>
-                <th>Channel</th>
-                <th>Sent</th>
-                <th>Ack Status</th>
-                <th>Acknowledged</th>
-                <th>Resends</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {display.length > 0 ? (
-                display.map((n) => (
-                  <tr key={n.id}>
-                    <td
-                      className="mono action-link"
-                      onClick={() => openDrawer(n.exception_id)}
-                    >
-                      {n.sku}
-                    </td>
-                    <td>{n.recipient}</td>
-                    <td>
-                      <span className={`chip chip-${n.channel.toLowerCase()}`}>
-                        {n.channel}
-                      </span>
-                    </td>
-                    <td className="subtle">{fmtDateTime(n.sent_time)}</td>
-                    <td>
-                      <span className={`badge ${getAckBadgeClass(n.ack_status)}`}>
-                        {n.ack_status}
-                      </span>
-                      {n.escalated && (
-                        <span className="badge badge-escalated" style={{ marginLeft: '6px' }}>
-                          Escalated
-                        </span>
-                      )}
-                    </td>
-                    <td className="subtle">{n.ack_time ? fmtDateTime(n.ack_time) : '-'}</td>
-                    <td className="subtle">{n.resend_count}</td>
-                    <td>
-                      {n.ack_status !== 'Acknowledged' && (
-                        <span
-                          className="action-link"
-                          onClick={() => resendNotification(n.id)}
-                        >
-                          Resend &#8635;
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              ) : (
+
+        {display.length > 0 ? (
+          <div className="table-wrap">
+            <table className="dtable">
+              <thead>
                 <tr>
-                  <td colSpan={8}>
-                    <div className="empty-state">No notifications match the current filters.</div>
-                  </td>
+                  <th className="chk-col">
+                    <button className="btn btn-icon btn-sm" onClick={toggleSelectAll}>
+                      {selectedNotifIds.length === display.length && display.length > 0 ? (
+                        <CheckSquare size={16} color="#2A6FDB" />
+                      ) : (
+                        <Square size={16} />
+                      )}
+                    </button>
+                  </th>
+                  <th>SKU</th>
+                  <th>Recipient</th>
+                  <th>Channel</th>
+                  <th>Sent Time</th>
+                  <th>Ack Status</th>
+                  <th>Ack Time</th>
+                  <th>Resends</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {display.map((n) => {
+                  const isSelected = selectedNotifIds.includes(n.id);
+                  return (
+                    <tr key={n.id} className={isSelected ? 'selected-row' : ''}>
+                      <td className="chk-col">
+                        <span onClick={(e) => toggleSelectNotif(n.id, e)} style={{ cursor: 'pointer' }}>
+                          {isSelected ? <CheckSquare size={15} color="#2A6FDB" /> : <Square size={15} color="#94A3B8" />}
+                        </span>
+                      </td>
+                      <td className="mono action-link" onClick={() => openDrawer(n.exception_id)}>
+                        {n.sku}
+                      </td>
+                      <td>{n.recipient}</td>
+                      <td>
+                        <span className={`chip chip-${n.channel.toLowerCase()}`}>
+                          {n.channel}
+                        </span>
+                      </td>
+                      <td className="subtle">{fmtDateTime(n.sent_time)}</td>
+                      <td>
+                        <span className={`badge ${getAckBadgeClass(n.ack_status)}`}>
+                          {n.ack_status}
+                        </span>
+                        {n.escalated && (
+                          <span className="badge badge-escalated" style={{ marginLeft: '6px' }}>
+                            Escalated
+                          </span>
+                        )}
+                      </td>
+                      <td className="subtle">{n.ack_time ? fmtDateTime(n.ack_time) : '-'}</td>
+                      <td className="subtle">{n.resend_count}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', gap: '4px' }}>
+                          <button
+                            className="btn btn-icon btn-sm tooltip-wrap"
+                            data-tooltip="View SKU Details"
+                            onClick={() => openDrawer(n.exception_id)}
+                          >
+                            <Eye size={15} />
+                          </button>
+                          {n.ack_status !== 'Acknowledged' && (
+                            <button
+                              className="btn btn-icon btn-sm tooltip-wrap"
+                              data-tooltip="Resend Notification"
+                              onClick={() => resendNotification(n.id)}
+                            >
+                              <RefreshCw size={15} color="#2A6FDB" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState title="No notifications found" message="No notification records match the current filter selection." />
+        )}
+
         <div className="table-footer">
           Showing {display.length} of {filtered.length} notifications
         </div>

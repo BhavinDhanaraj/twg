@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { NavKey } from '../../types';
+import { Search, Clock, User, ChevronDown, Check } from 'lucide-react';
 
 const PAGE_TITLES: Record<NavKey, [string, string]> = {
   overview: ['Overview', 'Inventory health at a glance across every Operating Model'],
@@ -15,13 +16,13 @@ const PAGE_TITLES: Record<NavKey, [string, string]> = {
 };
 
 export const Topbar: React.FC = () => {
-  const { activeNav, runHistory } = useApp();
+  const { activeNav, runHistory, queueFilter, setQueueFilter, navigate } = useApp();
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const titleInfo = PAGE_TITLES[activeNav] || ['Overview', 'Your single custom platform'];
 
   const lastRun = runHistory.length ? runHistory[runHistory.length - 1] : null;
   const lastRunStr = lastRun
     ? new Date(lastRun.timestamp).toLocaleString('en-NZ', {
-        year: 'numeric',
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -29,14 +30,95 @@ export const Topbar: React.FC = () => {
       })
     : '-';
 
+  const handleSearchChange = (val: string) => {
+    setQueueFilter('search', val);
+    if (activeNav !== 'queue' && val.trim() !== '') {
+      navigate('queue');
+    }
+  };
+
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   return (
     <div className="topbar">
       <div>
         <div className="topbar-title">{titleInfo[0]}</div>
         <div className="topbar-sub">{titleInfo[1]}</div>
       </div>
-      <div>
-        <span className="subtle">Last run: {lastRunStr}</span>
+
+      <div className="topbar-actions">
+        <div className="sku-search-wrap">
+          <Search size={15} className="search-icon" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            className="sku-search-input"
+            placeholder="Global SKU Search... (Ctrl+K)"
+            value={queueFilter.search || ''}
+            onChange={(e) => handleSearchChange(e.target.value)}
+          />
+          <kbd className="search-shortcut-kbd">⌘K</kbd>
+        </div>
+
+        <div className="meta-tag">
+          <Clock size={13} />
+          <span>Last Run: {lastRunStr}</span>
+        </div>
+
+        <div style={{ position: 'relative' }}>
+          <button className="user-profile-btn" onClick={() => setShowProfileMenu(!showProfileMenu)}>
+            <div className="avatar">SJ</div>
+            <div style={{ textAlign: 'left', display: 'none', minWidth: '100px' }}>
+              <div style={{ fontSize: '12.5px', fontWeight: 600 }}>Sarah Jenkins</div>
+              <div style={{ fontSize: '10px', color: '#64748B' }}>Lead Analyst</div>
+            </div>
+            <ChevronDown size={14} color="#64748B" />
+          </button>
+
+          {showProfileMenu && (
+            <div
+              className="popover-card"
+              style={{
+                position: 'absolute',
+                top: '42px',
+                right: 0,
+                width: '220px',
+                padding: '14px',
+                zIndex: 200,
+                boxShadow: '0 10px 25px rgba(0,0,0,0.1)'
+              }}
+              onClick={() => setShowProfileMenu(false)}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                <div className="avatar" style={{ width: '36px', height: '36px', fontSize: '14px' }}>SJ</div>
+                <div>
+                  <div style={{ fontSize: '13px', fontWeight: 600 }}>Sarah Jenkins</div>
+                  <div style={{ fontSize: '11px', color: '#64748B' }}>Lead Inventory Analyst</div>
+                </div>
+              </div>
+              <hr className="divider" style={{ margin: '8px 0' }} />
+              <div style={{ fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <div className="subtle" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>Role Permissions</span>
+                  <Check size={13} color="#2A9D8F" />
+                </div>
+                <div style={{ fontWeight: 500 }}>Reviewer / Approver</div>
+                <div className="subtle">Operating Models: All (4/4)</div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

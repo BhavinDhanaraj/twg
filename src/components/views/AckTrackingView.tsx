@@ -1,5 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
+import { EmptyState } from '../common/EmptyState';
+import { AlertOctagon, Eye, RefreshCw } from 'lucide-react';
 
 const ACK_SLA_HOURS = 48;
 
@@ -32,7 +34,6 @@ export const AckTrackingView: React.FC = () => {
   const fmtDateTime = (iso: string) => {
     if (!iso) return '-';
     return new Date(iso).toLocaleString('en-NZ', {
-      year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -85,13 +86,13 @@ export const AckTrackingView: React.FC = () => {
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Within SLA (&lt; 48h)</div>
-          <div className="kpi-value" style={{ color: '#1B54C4' }}>
+          <div className="kpi-value" style={{ color: '#2A6FDB' }}>
             {withinSla.length.toLocaleString()}
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Overdue (&gt; 48h SLA)</div>
-          <div className="kpi-value" style={{ color: '#B3212C' }}>
+          <div className="kpi-value" style={{ color: '#E63946' }}>
             {overdue.length.toLocaleString()}
           </div>
         </div>
@@ -99,13 +100,15 @@ export const AckTrackingView: React.FC = () => {
 
       <div className="panel">
         <div className="panel-title">
-          <span>Overdue Acknowledgments</span>
-          <span className="subtle">SOP SLA: {ACK_SLA_HOURS}h</span>
+          <span>Overdue Acknowledgments SLA Monitoring</span>
+          <span className="subtle">Slim 4px Gradient SLA Bars &middot; SOP SLA: {ACK_SLA_HOURS}h</span>
         </div>
+
         {overdue.length === 0 ? (
-          <div className="empty-state">
-            No overdue acknowledgments &mdash; all notifications are within SLA.
-          </div>
+          <EmptyState
+            title="All notifications are within SLA"
+            message="No overdue acknowledgments — all open alerts are progressing under 48h SLA."
+          />
         ) : (
           <div className="table-wrap">
             <table className="dtable">
@@ -116,9 +119,9 @@ export const AckTrackingView: React.FC = () => {
                   <th>Recipient</th>
                   <th>Channel</th>
                   <th>Sent</th>
-                  <th>Hours Elapsed</th>
-                  <th>SLA</th>
-                  <th></th>
+                  <th>Elapsed</th>
+                  <th style={{ width: '160px' }}>SLA Time Elapsed</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -126,6 +129,12 @@ export const AckTrackingView: React.FC = () => {
                   const exc = exceptions.find((e) => e.id === n.exception_id);
                   const hrs = Math.round((now - new Date(n.sent_time).getTime()) / 3600000);
                   const pct = Math.min(100, (hrs / (ACK_SLA_HOURS * 2)) * 100);
+
+                  // Gradient transition based on time elapsed
+                  const gradient =
+                    hrs > ACK_SLA_HOURS
+                      ? 'linear-gradient(90deg, #F4A261 0%, #E63946 100%)'
+                      : 'linear-gradient(90deg, #2A9D8F 0%, #F4A261 100%)';
 
                   return (
                     <tr key={n.id}>
@@ -146,35 +155,50 @@ export const AckTrackingView: React.FC = () => {
                         <span className={`chip chip-${n.channel.toLowerCase()}`}>{n.channel}</span>
                       </td>
                       <td className="subtle">{fmtDateTime(n.sent_time)}</td>
-                      <td>{hrs}h</td>
-                      <td style={{ width: '120px' }}>
-                        <div className="progress-track">
-                          <div
-                            className="progress-fill"
-                            style={{
-                              width: `${pct}%`,
-                              background: hrs > ACK_SLA_HOURS ? '#E63946' : '#D9A400'
-                            }}
-                          ></div>
+                      <td style={{ fontWeight: 600, color: hrs > ACK_SLA_HOURS ? '#E63946' : '#0F172A' }}>{hrs}h</td>
+                      <td>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          <div className="sla-bar-track">
+                            <div
+                              className="sla-bar-fill"
+                              style={{
+                                width: `${pct}%`,
+                                background: gradient
+                              }}
+                            ></div>
+                          </div>
+                          <span className="subtle" style={{ fontSize: '10px' }}>
+                            {pct.toFixed(0)}% of max SLA threshold
+                          </span>
                         </div>
                       </td>
-                      <td>
-                        {exc && exc.age_band === 'Terminal' ? (
-                          <span
-                            className="action-link"
-                            style={{ color: '#B3212C' }}
-                            onClick={() => escalateNotification(n.id)}
-                          >
-                            Escalate to {finalApprover.name.split(' ')[0]}
-                          </span>
-                        ) : (
-                          <span
-                            className="action-link"
+                      <td style={{ textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', gap: '6px' }}>
+                          {exc && exc.age_band === 'Terminal' ? (
+                            <button
+                              className="btn btn-danger btn-sm tooltip-wrap"
+                              data-tooltip={`Escalate to ${finalApprover.name}`}
+                              onClick={() => escalateNotification(n.id)}
+                            >
+                              <AlertOctagon size={14} /> Escalate
+                            </button>
+                          ) : (
+                            <button
+                              className="btn btn-primary btn-sm tooltip-wrap"
+                              data-tooltip="Resend Alert / Inspect"
+                              onClick={() => openDrawer(n.exception_id)}
+                            >
+                              <RefreshCw size={14} /> Resend
+                            </button>
+                          )}
+                          <button
+                            className="btn btn-icon btn-sm tooltip-wrap"
+                            data-tooltip="Open Drawer"
                             onClick={() => openDrawer(n.exception_id)}
                           >
-                            Resend / Open
-                          </span>
-                        )}
+                            <Eye size={15} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -188,39 +212,54 @@ export const AckTrackingView: React.FC = () => {
       <div className="panel">
         <div className="panel-title">
           <span>All Open (Un-Acknowledged) Notifications</span>
+          <span className="subtle">Sticky Headers &middot; Real-time Feed</span>
         </div>
-        <div className="table-wrap">
-          <table className="dtable">
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>Recipient</th>
-                <th>Channel</th>
-                <th>Sent</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {openNotifs.slice(0, 100).map((n) => (
-                <tr key={n.id}>
-                  <td className="mono action-link" onClick={() => openDrawer(n.exception_id)}>
-                    {n.sku}
-                  </td>
-                  <td>{n.recipient}</td>
-                  <td>
-                    <span className={`chip chip-${n.channel.toLowerCase()}`}>{n.channel}</span>
-                  </td>
-                  <td className="subtle">{timeAgo(n.sent_time)}</td>
-                  <td>
-                    <span className={`badge ${getAckBadgeClass(n.ack_status)}`}>
-                      {n.ack_status}
-                    </span>
-                  </td>
+        {openNotifs.length > 0 ? (
+          <div className="table-wrap">
+            <table className="dtable">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Recipient</th>
+                  <th>Channel</th>
+                  <th>Sent</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {openNotifs.slice(0, 100).map((n) => (
+                  <tr key={n.id}>
+                    <td className="mono action-link" onClick={() => openDrawer(n.exception_id)}>
+                      {n.sku}
+                    </td>
+                    <td>{n.recipient}</td>
+                    <td>
+                      <span className={`chip chip-${n.channel.toLowerCase()}`}>{n.channel}</span>
+                    </td>
+                    <td className="subtle">{timeAgo(n.sent_time)}</td>
+                    <td>
+                      <span className={`badge ${getAckBadgeClass(n.ack_status)}`}>
+                        {n.ack_status}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <button
+                        className="btn btn-icon btn-sm tooltip-wrap"
+                        data-tooltip="Open Drawer"
+                        onClick={() => openDrawer(n.exception_id)}
+                      >
+                        <Eye size={15} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState title="No open notifications" message="All notifications have been acknowledged." />
+        )}
         <div className="table-footer">
           Showing {Math.min(100, openNotifs.length)} of {openNotifs.length} open notifications
         </div>
