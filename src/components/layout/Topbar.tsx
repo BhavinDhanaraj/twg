@@ -53,6 +53,11 @@ export const Topbar: React.FC = () => {
   return (
     <div className="topbar">
       <div>
+        <div className="topbar-breadcrumb">
+          <span className="topbar-breadcrumb-link">Pages</span>
+          <span>/</span>
+          <span className="topbar-breadcrumb-active">{titleInfo[0]}</span>
+        </div>
         <div className="topbar-title">{titleInfo[0]}</div>
         <div className="topbar-sub">{titleInfo[1]}</div>
       </div>

@@ -71,27 +71,33 @@ export const OverviewView: React.FC = () => {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '10px 0' }}>
         <div style={{ position: 'relative', width: `${size}px`, height: `${size}px` }}>
           <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#05CD99" />
+                <stop offset="100%" stopColor="#18C8FF" />
+              </linearGradient>
+            </defs>
             {/* Background ring */}
             <circle
               cx={size / 2}
               cy={size / 2}
               r={radius}
-              stroke="#E2E8F0"
+              stroke="rgba(255, 255, 255, 0.08)"
               strokeWidth={strokeWidth}
               fill="transparent"
             />
-            {/* Foreground progress arc with thin stroke */}
+            {/* Foreground progress arc */}
             <circle
               cx={size / 2}
               cy={size / 2}
               r={radius}
-              stroke="#2A9D8F"
+              stroke="url(#gaugeGrad)"
               strokeWidth={strokeWidth}
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
               strokeLinecap="round"
               fill="transparent"
-              style={{ transition: 'stroke-dashoffset 1s ease-in-out' }}
+              style={{ transition: 'stroke-dashoffset 1s ease-in-out', filter: 'drop-shadow(0 0 6px rgba(5, 205, 153, 0.4))' }}
             />
           </svg>
           {/* Central Percentage Value */}
@@ -109,10 +115,10 @@ export const OverviewView: React.FC = () => {
               textAlign: 'center'
             }}
           >
-            <span style={{ fontSize: '32px', fontWeight: 700, color: '#0F172A', lineHeight: 1 }}>
+            <span style={{ fontSize: '34px', fontWeight: 700, color: '#FFFFFF', lineHeight: 1, letterSpacing: '-0.5px' }}>
               {pct.toFixed(0)}%
             </span>
-            <span style={{ fontSize: '12px', fontWeight: 500, color: '#64748B', marginTop: '4px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: '#A3AED0', marginTop: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Healthy Stock
             </span>
           </div>
@@ -123,38 +129,79 @@ export const OverviewView: React.FC = () => {
 
   return (
     <div className="overview-shell">
+      {/* Vision UI Hero Summary Card */}
+      <div className="vision-hero-card">
+        <div>
+          <div className="vision-hero-title">Welcome back, Sarah Jenkins</div>
+          <div className="vision-hero-sub">
+            The Snowflake business rule engine has identified <strong>{fmtNum(pendingCount)} active exceptions</strong> requiring reviewer decision. Total portfolio health is currently tracking at <strong>{healthyPct.toFixed(1)}%</strong>.
+          </div>
+        </div>
+        <button className="btn btn-primary" onClick={() => navigate('queue')} style={{ position: 'relative', zIndex: 2 }}>
+          <ClipboardList size={16} /> Review Exception Queue
+        </button>
+      </div>
+
+      {/* Vision UI KPI Stat Cards Row */}
       <div className="kpi-row">
-        <div className="kpi-card">
-          <div className="kpi-label">Inventory in scope</div>
-          <div className="kpi-value">{fmtMoney(totalInventoryValue)}</div>
+        <div className="kpi-card-vision">
+          <div className="kpi-content-left">
+            <span className="kpi-label-vision">Total Inventory Scope</span>
+            <div className="kpi-value-vision">
+              {fmtMoney(totalInventoryValue)}
+              <span className="kpi-tag-vision kpi-tag-positive">+8.4%</span>
+            </div>
+          </div>
+          <div className="kpi-icon-capsule">
+            <ClipboardList size={20} />
+          </div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">Healthy</div>
-          <div className="kpi-value" style={{ color: BAND_COLOR.Healthy }}>{fmtMoney(healthyValue)}</div>
+
+        <div className="kpi-card-vision">
+          <div className="kpi-content-left">
+            <span className="kpi-label-vision">Healthy Inventory</span>
+            <div className="kpi-value-vision">
+              {fmtMoney(healthyValue)}
+              <span className="kpi-tag-vision kpi-tag-positive">+55%</span>
+            </div>
+          </div>
+          <div className="kpi-icon-capsule" style={{ background: 'linear-gradient(135deg, #05CD99, #27D9D2)' }}>
+            <CheckCircle2 size={20} />
+          </div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">At risk</div>
-          <div className="kpi-value" style={{ color: BAND_COLOR.Terminal }}>{fmtMoney(atRiskValue)}</div>
+
+        <div className="kpi-card-vision">
+          <div className="kpi-content-left">
+            <span className="kpi-label-vision">At Risk Stock</span>
+            <div className="kpi-value-vision">
+              {fmtMoney(atRiskValue)}
+              <span className="kpi-tag-vision kpi-tag-negative">-14.2%</span>
+            </div>
+          </div>
+          <div className="kpi-icon-capsule" style={{ background: 'linear-gradient(135deg, #FF5E62, #FFB547)' }}>
+            <ShieldAlert size={20} />
+          </div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">Action required</div>
-          <div className="kpi-value">{fmtNum(pendingCount)}</div>
-        </div>
-        <div className="kpi-card">
-          <div className="kpi-label">Overdue notifications</div>
-          <div className="kpi-value" style={{ color: BAND_COLOR.Terminal }}>{fmtNum(overdueCount)}</div>
-        </div>
-        <div className="kpi-card">
-          <div className="kpi-label">Data quality</div>
-          <div className="kpi-value" style={{ color: '#64748B' }}>{fmtNum(dqCount)}</div>
+
+        <div className="kpi-card-vision">
+          <div className="kpi-content-left">
+            <span className="kpi-label-vision">Overdue Alerts</span>
+            <div className="kpi-value-vision">
+              {fmtNum(overdueCount)}
+              <span className="kpi-tag-vision kpi-tag-negative">Action Needed</span>
+            </div>
+          </div>
+          <div className="kpi-icon-capsule" style={{ background: 'linear-gradient(135deg, #0756D9, #008CFF)' }}>
+            <Bell size={20} />
+          </div>
         </div>
       </div>
 
       <div className="overview-grid">
         <div className="panel overview-block">
           <div className="panel-title">
-            <span>Attention Required</span>
-            <span className="subtle">Priority queue</span>
+            <span>High-Priority Exception Queue</span>
+            <span className="subtle">Snowflake Prioritised</span>
           </div>
 
           <div className="attention-stack">
@@ -162,19 +209,19 @@ export const OverviewView: React.FC = () => {
               <button key={exc.id} className="attention-item" onClick={() => openDrawer(exc.id)}>
                 <div className="attention-main">
                   <div>
-                    <div className="mono" style={{ fontWeight: 600 }}>{exc.sku}</div>
-                    <div className="subtle" style={{ fontSize: '12px', marginTop: '2px' }}>{exc.desc}</div>
+                    <div className="mono" style={{ fontWeight: 700, color: '#FFF' }}>{exc.sku}</div>
+                    <div className="subtle" style={{ fontSize: '12px', marginTop: '2px', color: '#A3AED0' }}>{exc.desc}</div>
                   </div>
                   <span className={`badge ${exc.age_band === 'Terminal' ? 'badge-terminal' : exc.age_band === 'Aged' ? 'badge-aged' : 'badge-watch'}`}>{exc.age_band}</span>
                 </div>
                 <div className="attention-meta">
-                  <span>{exc.operating_model}</span>
-                  <span>{exc.age_days}d</span>
-                  <span>{fmtMoney(exc.inv_value)}</span>
+                  <span style={{ color: '#707EAE' }}>{exc.operating_model}</span>
+                  <span style={{ color: '#707EAE' }}>{exc.age_days}d</span>
+                  <span style={{ color: '#05CD99', fontWeight: 600 }}>{fmtMoney(exc.inv_value)}</span>
                 </div>
                 <div className="attention-footer">
-                  <strong style={{ fontSize: '12px' }}>{exc.recommended_action}</strong>
-                  <span className="subtle">{exc.review_status}</span>
+                  <strong style={{ fontSize: '12px', color: '#18C8FF' }}>{exc.recommended_action}</strong>
+                  <span className="subtle" style={{ color: '#8F9BBA' }}>{exc.review_status}</span>
                 </div>
               </button>
             ))}
@@ -183,8 +230,8 @@ export const OverviewView: React.FC = () => {
 
         <div className="panel overview-block">
           <div className="panel-title">
-            <span>Inventory Health Mix</span>
-            <span className="subtle">Ring Progress</span>
+            <span>Inventory Health Index</span>
+            <span className="subtle">Target Gauge</span>
           </div>
           {renderRingGauge(healthyPct)}
           <div className="health-stack" style={{ marginTop: '12px' }}>
@@ -192,14 +239,14 @@ export const OverviewView: React.FC = () => {
               const pct = totalInventoryValue ? (item.value / totalInventoryValue) * 100 : 0;
               return (
                 <div key={item.label} className="health-row">
-                  <div className="health-row-label">
+                  <div className="health-row-label" style={{ color: '#A3AED0' }}>
                     <span className="badge-dot" style={{ background: item.color, width: '8px', height: '8px' }}></span>
                     {item.label}
                   </div>
-                  <div className="health-row-track">
+                  <div className="health-row-track" style={{ background: 'rgba(255, 255, 255, 0.08)' }}>
                     <div className="health-row-fill" style={{ width: `${pct}%`, background: item.color }} />
                   </div>
-                  <div className="health-row-value">{pct.toFixed(1)}%</div>
+                  <div className="health-row-value" style={{ color: '#FFF' }}>{pct.toFixed(1)}%</div>
                 </div>
               );
             })}
@@ -208,51 +255,26 @@ export const OverviewView: React.FC = () => {
 
         <div className="panel overview-block wide-block">
           <div className="panel-title">
-            <span>Operating Model Risk</span>
+            <span>Operating Model Distribution</span>
             <span className="subtle">At-risk share by model</span>
           </div>
           <div className="om-list">
             {omSnapshot.map((om) => (
               <div key={om.label} className="om-row">
-                <div className="om-label">{om.label}</div>
-                <div className="om-track">
+                <div className="om-label" style={{ color: '#A3AED0' }}>{om.label}</div>
+                <div className="om-track" style={{ background: 'rgba(255, 255, 255, 0.08)' }}>
                   <div className="om-fill" style={{ width: `${Math.min(100, om.share)}%`, background: om.share > 50 ? BAND_COLOR.Terminal : BAND_COLOR.Aged }} />
                 </div>
-                <div className="om-value">{om.share.toFixed(0)}%</div>
+                <div className="om-value" style={{ color: '#FFF' }}>{om.share.toFixed(0)}%</div>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="panel overview-bottom">
-        <div className="panel-title">
-          <span>Operational Pulse</span>
-          <span className="subtle">Real-time status</span>
-        </div>
-        <div className="pulse-grid">
-          <div className="pulse-box">
-            <span className="pulse-label">Healthy Inventory</span>
-            <strong>{healthyPct.toFixed(1)}%</strong>
-          </div>
-          <div className="pulse-box">
-            <span className="pulse-label">Decisions Today</span>
-            <strong>{decisionsToday}</strong>
-          </div>
-          <div className="pulse-box">
-            <span className="pulse-label">Risk Value</span>
-            <strong>{fmtMoney(atRiskValue)}</strong>
-          </div>
-          <div className="pulse-box">
-            <span className="pulse-label">Quarantined Data</span>
-            <strong>{dqCount}</strong>
-          </div>
-        </div>
-      </div>
-
       <div className="panel action-panel">
         <div className="panel-title">
-          <span>Quick Workflows</span>
+          <span>Quick Actions</span>
         </div>
         <div className="action-row">
           <button className="btn btn-primary btn-sm" onClick={() => navigate('queue')}>

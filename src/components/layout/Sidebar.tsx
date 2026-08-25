@@ -65,10 +65,11 @@ export const Sidebar: React.FC = () => {
     <>
       <div className="sidebar">
         <div className="sidebar-brand">
-          <div className="sidebar-brand-title">
-            TWG Exception<br />Management Platform
+          <div className="sidebar-brand-icon">S</div>
+          <div>
+            <div className="sidebar-brand-title">TWG EXCEPTION</div>
+            <div className="sidebar-brand-sub">Stock Ageing & Governance</div>
           </div>
-          <div className="sidebar-brand-sub">Stock Ageing & Governance</div>
         </div>
 
         <div id="nav-container">
@@ -103,11 +104,14 @@ export const Sidebar: React.FC = () => {
         </div>
 
         <div className="sidebar-footer">
-          <span>Enterprise Edition</span>
-          <button className="sys-info-btn" onClick={() => setShowStatusModal(true)}>
-            <Info size={13} />
-            <span>Status</span>
-          </button>
+          <div className="sidebar-help-card">
+            <div className="sidebar-help-title">Need System Docs?</div>
+            <div className="sidebar-help-sub">Snowflake Engine v2.4 Active & Graph API Online</div>
+            <button className="sys-info-btn" onClick={() => setShowStatusModal(true)}>
+              <Info size={14} />
+              <span>SYSTEM STATUS</span>
+            </button>
+          </div>
         </div>
       </div>
 

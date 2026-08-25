@@ -126,19 +126,19 @@ export const AnalyticsView: React.FC = () => {
       <svg width="100%" viewBox={`0 0 ${w} ${h}`} style={{ maxWidth: '100%', height: 'auto' }}>
         <defs>
           <linearGradient id="chartAreaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2A6FDB" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#2A6FDB" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="#008CFF" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#18C8FF" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
         {/* Minimal baseline */}
-        <line x1={padL} y1={y(0).toFixed(1)} x2={w - padR} y2={y(0).toFixed(1)} stroke="#E2E8F0" strokeWidth="1" />
+        <line x1={padL} y1={y(0).toFixed(1)} x2={w - padR} y2={y(0).toFixed(1)} stroke="rgba(255, 255, 255, 0.08)" strokeWidth="1" />
 
         {/* Soft Linear Gradient Fill under line */}
         <polygon points={areaCoords} fill="url(#chartAreaGradient)" />
 
         {/* Main Smooth Line */}
-        <polyline points={coords} fill="none" stroke="#2A6FDB" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <polyline points={coords} fill="none" stroke="#008CFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 0 8px rgba(0, 140, 255, 0.5))' }} />
 
         {/* Data Circles */}
         {points.map((p, i) => (
@@ -146,9 +146,9 @@ export const AnalyticsView: React.FC = () => {
             key={i}
             cx={padL + i * xStep}
             cy={y(p.value).toFixed(1)}
-            r="4"
-            fill="#FFFFFF"
-            stroke="#2A6FDB"
+            r="4.5"
+            fill="#020B24"
+            stroke="#18C8FF"
             strokeWidth="2.5"
           />
         ))}
@@ -161,8 +161,8 @@ export const AnalyticsView: React.FC = () => {
             y={h - 8}
             fontSize="10"
             textAnchor="middle"
-            fill="#64748B"
-            fontWeight="500"
+            fill="#A3AED0"
+            fontWeight="600"
           >
             {p.label}
           </text>
