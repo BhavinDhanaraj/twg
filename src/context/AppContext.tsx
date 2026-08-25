@@ -94,7 +94,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [drawerExcId, setDrawerExcId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [apiConnected] = useState<boolean>(api.isConfigured());
-  const [theme, setTheme] = useState<'navy' | 'emerald'>('navy');
+  const [theme, setTheme] = useState<'navy' | 'emerald'>('emerald');
   const [layoutStyle, setLayoutStyle] = useState<'standard' | 'bento'>('standard');
 
   const [queueFilter, setQueueFilterState] = useState<QueueFilters>({ om: '', band: '', status: '', search: '' });

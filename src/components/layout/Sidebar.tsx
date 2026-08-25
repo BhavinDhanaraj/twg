@@ -55,7 +55,7 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 export const Sidebar: React.FC = () => {
-  const { activeNav, navigate, notifications, exceptions } = useApp();
+  const { activeNav, navigate, notifications, exceptions, theme, setTheme } = useApp();
   const [showStatusModal, setShowStatusModal] = useState(false);
 
   const notAckCount = notifications.filter((n) => n.ack_status === 'Not Acknowledged').length;
@@ -65,11 +65,31 @@ export const Sidebar: React.FC = () => {
     <>
       <div className="sidebar">
         <div className="sidebar-brand">
-          <div className="sidebar-brand-icon">S</div>
-          <div>
+          <div className="sidebar-brand-icon" style={{ background: theme === 'emerald' ? 'linear-gradient(135deg, #05CD99, #00F5A0)' : 'var(--grad-primary)' }}>S</div>
+          <div style={{ flex: 1 }}>
             <div className="sidebar-brand-title">TWG EXCEPTION</div>
             <div className="sidebar-brand-sub">Stock Ageing & Governance</div>
           </div>
+        </div>
+
+        {/* Prominent Theme Selector */}
+        <div style={{ padding: '0 16px 12px 16px' }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            style={{
+              width: '100%',
+              justifyContent: 'center',
+              background: theme === 'emerald' ? 'linear-gradient(135deg, #05CD99, #00F5A0)' : 'var(--surface-elevated)',
+              color: theme === 'emerald' ? '#021410' : '#FFFFFF',
+              fontWeight: 700,
+              boxShadow: theme === 'emerald' ? '0 0 15px rgba(0, 245, 160, 0.4)' : 'none',
+              border: '1px solid var(--border-medium)'
+            }}
+            onClick={() => setTheme(theme === 'navy' ? 'emerald' : 'navy')}
+          >
+            <span>{theme === 'navy' ? '🎨 Switch to Emerald Green' : '🌌 Switch to Midnight Navy'}</span>
+          </button>
         </div>
 
         <div id="nav-container">
