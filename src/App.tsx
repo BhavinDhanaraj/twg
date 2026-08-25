@@ -16,7 +16,7 @@ import { Chatbot } from './components/common/Chatbot';
 import { ToastContainer } from './components/common/ToastContainer';
 
 export const AppContent: React.FC = () => {
-  const { activeNav } = useApp();
+  const { activeNav, theme } = useApp();
 
   const renderActiveView = () => {
     switch (activeNav) {
@@ -44,7 +44,7 @@ export const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="app-container">
+    <div className={`app-container ${theme === 'emerald' ? 'theme-emerald' : ''}`}>
       <Sidebar />
       <div className="main">
         <Topbar />

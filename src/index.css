@@ -47,6 +47,51 @@
   --radius-hero: 20px;
 }
 
+/* Emerald Jade Green Theme Variation Tokens */
+.app-container.theme-emerald {
+  --bg-deepest: #021410;
+  --bg-primary: #05241E;
+  --bg-secondary: #08332B;
+  --bg-elevated: #0D453A;
+  
+  --surface-card: #092C25;
+  --surface-elevated: #0E3D34;
+  --surface-input: #041F1A;
+  --surface-hover: #124A3F;
+  
+  --accent-electric: #00F5A0;
+  --accent-bright: #05CD99;
+  --accent-deep: #00B074;
+  
+  --accent-cyan: #00E5FF;
+  --accent-aqua: #27D9D2;
+  
+  --status-healthy: #00F5A0;
+  --status-aged: #FFB547;
+  --status-terminal: #FF5E62;
+  --status-info: #00E5FF;
+  
+  --text-primary: #FFFFFF;
+  --text-secondary: #9AE6CC;
+  --text-tertiary: #529E85;
+  --text-muted: #75C4AA;
+  
+  --border-subtle: rgba(0, 245, 160, 0.1);
+  --border-medium: rgba(0, 245, 160, 0.18);
+  --border-bright: rgba(0, 245, 160, 0.45);
+  
+  --grad-primary: linear-gradient(135deg, #05CD99 0%, #00F5A0 100%);
+  --grad-card: linear-gradient(135deg, rgba(14, 61, 52, 0.8) 0%, rgba(9, 44, 37, 0.95) 100%);
+  --grad-hero: linear-gradient(135deg, rgba(0, 176, 116, 0.35) 0%, rgba(9, 44, 37, 0.95) 100%);
+  
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 20px rgba(0, 245, 160, 0.3);
+}
+
+.app-container.theme-emerald::before {
+  background: radial-gradient(circle at 50% 30%, rgba(0, 245, 160, 0.12) 0%, rgba(0, 229, 255, 0.05) 45%, transparent 70%);
+}
+
 * {
   box-sizing: border-box;
 }

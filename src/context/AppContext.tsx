@@ -62,6 +62,10 @@ interface AppContextType {
   addToast: (message: string, type?: 'success' | 'warn' | 'danger' | '') => void;
   toggleChat: () => void;
   sendChatMessage: (text?: string) => Promise<void>;
+  theme: 'navy' | 'emerald';
+  layoutStyle: 'standard' | 'bento';
+  setTheme: (theme: 'navy' | 'emerald') => void;
+  setLayoutStyle: (layout: 'standard' | 'bento') => void;
   setQueueFilter: (key: keyof QueueFilters, val: string) => void;
   clearQueueFilters: () => void;
   setNotifFilter: (key: keyof NotificationFilters, val: string) => void;
@@ -90,6 +94,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [drawerExcId, setDrawerExcId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [apiConnected] = useState<boolean>(api.isConfigured());
+  const [theme, setTheme] = useState<'navy' | 'emerald'>('navy');
+  const [layoutStyle, setLayoutStyle] = useState<'standard' | 'bento'>('standard');
 
   const [queueFilter, setQueueFilterState] = useState<QueueFilters>({ om: '', band: '', status: '', search: '' });
   const [notifFilter, setNotifFilterState] = useState<NotificationFilters>({ ack: '', channel: '', search: '' });
@@ -495,6 +501,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addToast,
         toggleChat,
         sendChatMessage,
+        theme,
+        setTheme,
+        layoutStyle,
+        setLayoutStyle,
         setQueueFilter,
         clearQueueFilters,
         setNotifFilter,

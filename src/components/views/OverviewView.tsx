@@ -4,7 +4,7 @@ import { AgeBand } from '../../types';
 import { ClipboardList, Bell, CheckCircle2, ShieldAlert, ArrowUpRight } from 'lucide-react';
 
 export const OverviewView: React.FC = () => {
-  const { exceptions, notifications, auditLog, navigate, openDrawer } = useApp();
+  const { exceptions, notifications, auditLog, navigate, openDrawer, layoutStyle } = useApp();
 
   const BAND_ORDER: AgeBand[] = ['Terminal', 'Aged', 'Watch', 'Healthy'];
   const BAND_COLOR: Record<AgeBand, string> = {
@@ -197,7 +197,7 @@ export const OverviewView: React.FC = () => {
         </div>
       </div>
 
-      <div className="overview-grid">
+      <div className={`overview-grid ${layoutStyle === 'bento' ? 'bento-grid' : ''}`}>
         <div className="panel overview-block">
           <div className="panel-title">
             <span>High-Priority Exception Queue</span>

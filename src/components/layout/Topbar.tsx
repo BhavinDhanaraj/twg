@@ -16,7 +16,7 @@ const PAGE_TITLES: Record<NavKey, [string, string]> = {
 };
 
 export const Topbar: React.FC = () => {
-  const { activeNav, runHistory, queueFilter, setQueueFilter, navigate } = useApp();
+  const { activeNav, runHistory, queueFilter, setQueueFilter, navigate, theme, setTheme, layoutStyle, setLayoutStyle } = useApp();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const titleInfo = PAGE_TITLES[activeNav] || ['Overview', 'Your single custom platform'];
 
@@ -63,6 +63,42 @@ export const Topbar: React.FC = () => {
       </div>
 
       <div className="topbar-actions">
+        {/* Variation & Layout Toggles */}
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <button
+            type="button"
+            className="meta-tag"
+            style={{
+              cursor: 'pointer',
+              background: theme === 'emerald' ? 'rgba(0, 245, 160, 0.2)' : 'var(--surface-input)',
+              borderColor: theme === 'emerald' ? 'var(--status-healthy)' : 'var(--border-subtle)',
+              color: theme === 'emerald' ? 'var(--status-healthy)' : 'var(--text-secondary)'
+            }}
+            onClick={() => setTheme(theme === 'navy' ? 'emerald' : 'navy')}
+            title="Toggle Green Emerald Variation"
+          >
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: theme === 'emerald' ? '#00F5A0' : '#008CFF' }}></span>
+            <span>{theme === 'navy' ? 'Navy Blue' : 'Emerald Green'}</span>
+          </button>
+
+          {activeNav === 'overview' && (
+            <button
+              type="button"
+              className="meta-tag"
+              style={{
+                cursor: 'pointer',
+                background: layoutStyle === 'bento' ? 'rgba(24, 200, 255, 0.2)' : 'var(--surface-input)',
+                borderColor: layoutStyle === 'bento' ? 'var(--accent-cyan)' : 'var(--border-subtle)',
+                color: layoutStyle === 'bento' ? 'var(--accent-cyan)' : 'var(--text-secondary)'
+              }}
+              onClick={() => setLayoutStyle(layoutStyle === 'standard' ? 'bento' : 'standard')}
+              title="Toggle Layout Variation"
+            >
+              <span>{layoutStyle === 'standard' ? 'Grid Layout' : 'Asymmetric Bento'}</span>
+            </button>
+          )}
+        </div>
+
         <div className="sku-search-wrap">
           <Search size={15} className="search-icon" />
           <input
